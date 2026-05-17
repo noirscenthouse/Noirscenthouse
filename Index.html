@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NOIR Scent House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--ink:#06060a;--deep:#0b0b10;--card:#10101a;--panel:#13131e;--gold:#c8a84b;--gold2:#e2c97e;--gold3:#f8edca;--fog:rgba(200,168,75,.12);--border:rgba(200,168,75,.18);--dim:rgba(200,168,75,.06);--text:#c9bfad;--mute:#6a6050}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden}
+
+/* CURSOR */
+*{cursor:none!important}
+#cur,#cur2{position:fixed;pointer-events:none;z-index:99999;border-radius:50%}
+#cur{width:10px;height:10px;background:var(–gold);transform:translate(-50%,-50%)}
+#cur2{width:36px;height:36px;border:1px solid rgba(200,168,75,.5);transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s}
+body:has(a:hover) #cur2,body:has(button:hover) #cur2{width:54px;height:54px;background:rgba(200,168,75,.05)}
+
+/* GRAIN */
+body::after{content:’’;position:fixed;inset:0;background:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘300’ height=‘300’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=’.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘300’ height=‘300’ filter=‘url(%23n)’ opacity=’.04’/%3E%3C/svg%3E”);pointer-events:none;z-index:9998;opacity:.55}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;justify-content:space-between;padding:1.6rem 5rem;transition:all .5s cubic-bezier(.16,1,.3,1)}
+nav.scrolled{background:rgba(6,6,10,.9);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(–border);padding:1rem 5rem}
+.nav-logo{font-family:‘Playfair Display’,serif;font-size:1.45rem;font-weight:700;color:var(–gold);letter-spacing:.12em;text-decoration:none;line-height:1}
+.nav-logo small{display:block;font-size:.48rem;letter-spacing:.55em;color:var(–gold3);font-family:‘Jost’,sans-serif;font-weight:300;margin-top:3px}
+.nav-links{display:flex;gap:2.8rem;list-style:none;align-items:center}
+.nav-links a{color:var(–text);text-decoration:none;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;transition:color .3s;position:relative}
+.nav-links a::after{content:’’;position:absolute;bottom:-5px;left:0;width:0;height:1px;background:var(–gold);transition:width .4s}
+.nav-links a:hover{color:var(–gold)}.nav-links a:hover::after{width:100%}
+.nav-right{display:flex;align-items:center;gap:.8rem}
+.nav-acct-btn{display:flex;align-items:center;gap:.45rem;background:transparent;border:1px solid var(–border);color:var(–text);padding:.5rem 1rem;font-family:‘Jost’,sans-serif;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.nav-acct-btn:hover,.nav-acct-btn.signed{border-color:var(–gold);color:var(–gold)}
+.nav-shop-btn{border:1px solid var(–gold);color:var(–gold);padding:.55rem 1.6rem;font-family:‘Jost’,sans-serif;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;background:transparent;cursor:pointer;transition:all .3s;text-decoration:none}
+.nav-shop-btn:hover{background:var(–gold);color:var(–ink)}
+.burger{display:none;flex-direction:column;gap:6px;cursor:pointer!important}
+.burger span{width:26px;height:1px;background:var(–gold);display:block}
+
+/* ── HERO ── */
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:8rem 2rem 5rem;text-align:center}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(200,168,75,.09) 0%,transparent 65%),radial-gradient(ellipse 50% 40% at 15% 20%,rgba(200,168,75,.05) 0%,transparent 60%),radial-gradient(ellipse 40% 35% at 85% 15%,rgba(200,168,75,.04) 0%,transparent 60%)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;animation:orbFloat 12s ease-in-out infinite}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(200,168,75,.07),transparent 70%);top:10%;left:-10%}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(200,168,75,.05),transparent 70%);bottom:5%;right:-5%;animation-delay:4s}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(200,168,75,.04),transparent 70%);top:40%;left:60%;animation-delay:8s}
+@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+.hero-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;border-radius:50%;border:1px solid rgba(200,168,75,.06);animation:spin 40s linear infinite}
+.hero-ring::before{content:’’;position:absolute;top:-2px;left:50%;width:4px;height:4px;background:var(–gold);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 12px 4px rgba(200,168,75,.6)}
+.hero-ring2{width:500px;height:500px;border-color:rgba(200,168,75,.04);animation:spin 30s linear infinite reverse}
+.hero-ring2::before{display:none}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-content{position:relative;z-index:2;max-width:900px}
+.hero-pre{font-size:.6rem;letter-spacing:.6em;text-transform:uppercase;color:var(–gold);margin-bottom:2rem;animation:riseIn .9s cubic-bezier(.16,1,.3,1) both}
+.hero-title{font-family:‘Playfair Display’,serif;font-size:clamp(5rem,14vw,11rem);font-weight:700;line-height:.85;color:#fff;letter-spacing:-.02em;margin-bottom:.5rem;animation:riseIn .9s .12s cubic-bezier(.16,1,.3,1) both}
+.hero-title em{display:block;font-style:italic;font-size:clamp(2rem,5vw,3.8rem);color:var(–gold);font-weight:400;letter-spacing:.15em;margin-top:.3rem}
+.hero-rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(–gold),transparent);margin:2rem auto;animation:riseIn .9s .22s cubic-bezier(.16,1,.3,1) both}
+.hero-tag{font-size:.85rem;color:var(–text);font-style:italic;font-family:‘Playfair Display’,serif;animation:riseIn .9s .32s cubic-bezier(.16,1,.3,1) both;margin-bottom:3.5rem}
+.hero-btns{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;animation:riseIn .9s .44s cubic-bezier(.16,1,.3,1) both}
+.btn-gld{background:var(–gold);color:var(–ink);padding:1.05rem 3rem;font-family:‘Jost’,sans-serif;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;font-weight:500;border:none;cursor:pointer;transition:all .35s;text-decoration:none;display:inline-block;position:relative;overflow:hidden}
+.btn-gld::before{content:’’;position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);transform:translateX(-100%);transition:transform .5s}
+.btn-gld:hover::before{transform:translateX(100%)}.btn-gld:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(200,168,75,.35)}
+.btn-ghost{background:transparent;color:var(–gold3);padding:1.05rem 3rem;font-family:‘Jost’,sans-serif;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;border:1px solid rgba(200,168,75,.35);cursor:pointer;transition:all .35s;text-decoration:none;display:inline-block}
+.btn-ghost:hover{border-color:var(–gold);color:var(–gold);transform:translateY(-3px)}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;animation:riseIn .9s .9s cubic-bezier(.16,1,.3,1) both}
+.hero-scroll p{font-size:.5rem;letter-spacing:.45em;text-transform:uppercase;color:var(–mute)}
+.scroll-dot{width:1px;height:50px;background:linear-gradient(to bottom,var(–gold),transparent);animation:scrollP 2.5s ease-in-out infinite}
+@keyframes scrollP{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(.4);opacity:.3}}
+@keyframes riseIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MARQUEE ── */
+.mq-wrap{border-top:1px solid var(–border);border-bottom:1px solid var(–border);padding:.9rem 0;overflow:hidden;white-space:nowrap;background:var(–dim)}
+.mq-track{display:inline-flex;gap:3rem;animation:mq 25s linear infinite}
+.mq-track span{font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(–gold)}
+.mq-track .sep{color:var(–mute)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTIONS ── */
+section{padding:7rem 5rem}
+.s-eyebrow{font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;color:var(–gold);text-align:center;margin-bottom:1rem}
+.s-title{font-family:‘Playfair Display’,serif;font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:500;color:#fff;text-align:center;line-height:1.1;margin-bottom:1rem}
+.s-title em{font-style:italic;color:var(–gold)}
+.s-sub{font-size:.78rem;color:var(–mute);text-align:center;line-height:2;max-width:480px;margin:0 auto 4rem}
+
+/* ── SHOP ── */
+#shop{background:var(–deep)}
+.filter-row{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin-bottom:4rem}
+.fbtn{background:transparent;border:1px solid var(–border);color:var(–mute);padding:.5rem 1.4rem;font-family:‘Jost’,sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.fbtn:hover,.fbtn.act{border-color:var(–gold);color:var(–gold);background:var(–fog)}
+.feat-label{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(–gold);display:flex;align-items:center;gap:1.2rem;margin-bottom:2rem}
+.feat-label::after{content:’’;flex:1;height:1px;background:var(–border)}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:5rem}
+.all-label{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(–mute);display:flex;align-items:center;gap:1.2rem;margin-bottom:2rem}
+.all-label::after{content:’’;flex:1;height:1px;background:rgba(106,96,80,.2)}
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+
+/* ── PRODUCT CARD ── */
+.pcard{background:var(–card);border:1px solid rgba(200,168,75,.1);position:relative;overflow:hidden;transition:all .45s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column}
+.pcard:hover{border-color:var(–gold);transform:translateY(-8px);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(200,168,75,.1)}
+.pcard.feat-card{border-color:rgba(200,168,75,.3)}
+.pcard-badge{position:absolute;top:.8rem;left:.8rem;z-index:3;background:var(–gold);color:var(–ink);font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;padding:.28rem .6rem;font-weight:600}
+.pcard-placeholder{width:100%;aspect-ratio:1;background:linear-gradient(135deg,#12121c 0%,#0a0a12 60%,#15121a 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pcard-placeholder::before{content:’’;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(200,168,75,.08),transparent 70%)}
+.pcard-placeholder::after{content:‘✦’;font-size:2rem;color:rgba(200,168,75,.15);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.7;transform:scale(1.1)}}
+.pcard-img-wrap{width:100%;aspect-ratio:1;overflow:hidden}
+.pcard-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.pcard:hover .pcard-img-wrap img{transform:scale(1.07)}
+.pcard-body{padding:1rem;flex:1;display:flex;flex-direction:column}
+.pcard-cat{font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(–gold);margin-bottom:.3rem}
+.pcard-name{font-family:‘Playfair Display’,serif;font-size:1rem;color:#fff;margin-bottom:.15rem;font-weight:500;line-height:1.2}
+.pcard-brand{font-size:.58rem;color:var(–mute);margin-bottom:.5rem}
+.pcard-desc{font-size:.65rem;color:var(–text);line-height:1.7;flex:1;margin-bottom:1rem}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.pcard-price{font-family:‘Playfair Display’,serif;font-size:1.2rem;color:var(–gold);font-weight:500}
+.pcard-price sub{font-size:.65rem;vertical-align:super;font-family:‘Jost’,sans-serif;font-weight:300}
+.order-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(–gold);color:var(–ink);border:none;padding:.5rem .9rem;font-family:‘Jost’,sans-serif;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .3s}
+.order-btn:hover{background:var(–gold2);transform:scale(1.04)}
+.order-btn svg{width:12px;height:12px;flex-shrink:0}
+
+/* ── ABOUT ── */
+#about{background:var(–ink);display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center}
+.about-art{position:relative;height:580px}
+.af-outer{position:absolute;inset:0;border:1px solid var(–border)}
+.af-inner{position:absolute;inset:1.8rem;border:1px solid rgba(200,168,75,.08);background:var(–panel);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.af-text{text-align:center;position:relative;z-index:2}
+.af-big{font-family:‘Playfair Display’,serif;font-size:10rem;color:var(–gold);opacity:.08;line-height:1;display:block;user-select:none}
+.af-brand{font-family:‘Playfair Display’,serif;font-size:2.6rem;font-weight:700;color:var(–gold);letter-spacing:.3em;display:block;margin-top:-4rem;position:relative;z-index:2}
+.af-sub{font-size:.55rem;letter-spacing:.55em;color:var(–gold3);display:block;margin-top:.6rem;font-family:‘Jost’,sans-serif;font-weight:300}
+.corner{position:absolute;width:28px;height:28px}
+.tl{top:0;left:0;border-top:2px solid var(–gold);border-left:2px solid var(–gold)}
+.tr{top:0;right:0;border-top:2px solid var(–gold);border-right:2px solid var(–gold)}
+.bl{bottom:0;left:0;border-bottom:2px solid var(–gold);border-left:2px solid var(–gold)}
+.br{bottom:0;right:0;border-bottom:2px solid var(–gold);border-right:2px solid var(–gold)}
+.af-glow{position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,75,.09),transparent 70%);filter:blur(40px);pointer-events:none}
+.about-copy .s-eyebrow,.about-copy .s-title{text-align:left}.about-copy .s-title{margin-bottom:1.5rem}
+.about-body{font-size:.8rem;line-height:2.2;color:var(–text);margin-bottom:2.5rem}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem}
+.stat-box{border-left:2px solid var(–gold);padding-left:1.2rem}
+.stat-n{font-family:‘Playfair Display’,serif;font-size:2rem;color:var(–gold);font-weight:700;display:block}
+.stat-l{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(–mute)}
+.prod-types{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:2.5rem}
+.pt-item{display:flex;align-items:center;gap:.6rem;font-size:.7rem;color:var(–text)}
+.pt-item::before{content:‘✦’;color:var(–gold);font-size:.45rem;flex-shrink:0}
+
+/* ── GALLERY ── */
+#gallery{background:var(–deep)}
+.gal-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem}
+.gi{background:var(–card);border:1px solid rgba(200,168,75,.08);overflow:hidden;position:relative;cursor:pointer;transition:border-color .4s}
+.gi:hover{border-color:var(–gold)}.gi:hover .gi-over{opacity:1}
+.gi-1{grid-column:span 5;grid-row:span 2}.gi-2{grid-column:span 4}.gi-3{grid-column:span 3}.gi-4{grid-column:span 4}.gi-5{grid-column:span 3}.gi-6{grid-column:span 5}
+.gi-ph{width:100%;height:240px;background:linear-gradient(160deg,#0f0f1a,#0a0a10);display:flex;align-items:center;justify-content:center;position:relative}
+.gi-1 .gi-ph{height:498px}
+.gi-ph::before{content:’’;position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(200,168,75,.05),transparent 65%)}
+.gi-icon{font-size:2rem;opacity:.2;position:relative;z-index:1}
+.gi-over{position:absolute;inset:0;background:rgba(200,168,75,.07);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
+.gi-over span{border:1px solid var(–gold);color:var(–gold);font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;padding:.5rem 1.1rem}
+
+/* ── CONTACT ── */
+#contact{background:var(–ink);text-align:center}
+.ct-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:820px;margin:0 auto 4rem}
+.ct-box{border:1px solid var(–border);padding:2.5rem 1.5rem;transition:all .4s;position:relative;overflow:hidden}
+.ct-box::before{content:’’;position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(–gold),transparent);transform:scaleX(0);transition:transform .4s}
+.ct-box:hover{border-color:rgba(200,168,75,.4);background:var(–dim)}.ct-box:hover::before{transform:scaleX(1)}
+.ct-ico{font-size:2rem;margin-bottom:1.2rem;display:block}
+.ct-label{font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(–gold);margin-bottom:.5rem}
+.ct-val{font-family:‘Playfair Display’,serif;font-size:1rem;color:#fff}
+.ct-val a{color:#fff;text-decoration:none;transition:color .3s}.ct-val a:hover{color:var(–gold)}
+.wa-section-btn{display:inline-flex;align-items:center;gap:.9rem;background:var(–gold);color:var(–ink);padding:1.15rem 3.2rem;font-family:‘Jost’,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;border:none;cursor:pointer;transition:all .35s;position:relative;overflow:hidden}
+.wa-section-btn::before{content:’’;position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%);transform:translateX(-100%);transition:transform .55s}
+.wa-section-btn:hover::before{transform:translateX(100%)}.wa-section-btn:hover{background:var(–gold2);transform:translateY(-3px);box-shadow:0 16px 50px rgba(200,168,75,.35)}
+
+/* ── FOOTER ── */
+footer{background:#04040a;border-top:1px solid var(–border);padding:3rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+.fl{font-family:‘Playfair Display’,serif;font-size:1.3rem;color:var(–gold);letter-spacing:.12em}
+.fl small{display:block;font-size:.45rem;letter-spacing:.5em;color:var(–mute);font-family:‘Jost’,sans-serif;margin-top:3px}
+.ftag{font-family:‘Playfair Display’,serif;font-style:italic;color:var(–mute);font-size:.8rem}
+.fcopy{font-size:.58rem;letter-spacing:.1em;color:var(–mute)}
+
+/* ── MOBILE MENU ── */
+.mob-menu{display:none;position:fixed;inset:0;background:rgba(6,6,10,.97);z-index:9000;flex-direction:column;align-items:center;justify-content:center;gap:2.8rem}
+.mob-menu.open{display:flex}
+.mob-menu a{font-family:‘Playfair Display’,serif;font-size:2.8rem;color:#fff;text-decoration:none;transition:color .3s}
+.mob-menu a:hover{color:var(–gold)}
+.mob-close{position:absolute;top:1.8rem;right:2rem;background:none;border:none;color:var(–gold);font-size:2rem;cursor:pointer!important}
+
+/* ── AUTH MODAL ── */
+.auth-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9600;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.auth-overlay.open{display:flex}
+.auth-box{background:var(–card);border:1px solid var(–border);width:100%;max-width:420px;margin:1rem;position:relative;animation:riseIn .4s cubic-bezier(.16,1,.3,1) both}
+.auth-top{padding:2.5rem 2.5rem 1.5rem;border-bottom:1px solid var(–border);margin-bottom:2rem}
+.auth-logo{font-family:‘Playfair Display’,serif;font-size:1.4rem;color:var(–gold);letter-spacing:.12em;margin-bottom:.3rem}
+.auth-logo small{display:block;font-size:.45rem;letter-spacing:.5em;color:var(–mute);font-family:‘Jost’,sans-serif;font-weight:300}
+.auth-tabs{display:flex;margin-top:1.5rem}
+.auth-tab{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;color:var(–mute);padding:.7rem;font-family:‘Jost’,sans-serif;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.auth-tab.act{color:var(–gold);border-bottom-color:var(–gold)}
+.auth-body{padding:0 2.5rem 2.5rem}
+.auth-field{margin-bottom:1.2rem}
+.auth-label{display:block;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(–mute);margin-bottom:.5rem}
+.auth-input{width:100%;background:var(–ink);border:1px solid var(–border);color:var(–text);padding:.75rem 1rem;font-family:‘Jost’,sans-serif;font-size:.78rem;transition:border-color .3s}
+.auth-input:focus{outline:none;border-color:var(–gold)}
+.auth-submit{width:100%;background:var(–gold);color:var(–ink);border:none;padding:1rem;font-family:‘Jost’,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .3s;margin-top:.5rem}
+.auth-submit:hover{background:var(–gold2)}
+.auth-switch{font-size:.65rem;color:var(–mute);text-align:center;margin-top:1rem}
+.auth-switch span{color:var(–gold);cursor:pointer;text-decoration:underline}
+.auth-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(–mute);font-size:1.4rem;cursor:pointer;transition:color .3s;line-height:1}
+.auth-close:hover{color:var(–gold)}
+.auth-err{font-size:.65rem;color:#e05c5c;margin-top:.5rem;display:none}
+.auth-err.show{display:block}
+.auth-greeting{padding:2rem 2.5rem;text-align:center}
+.auth-greeting h3{font-family:‘Playfair Display’,serif;font-size:1.5rem;color:var(–gold);margin-bottom:.5rem}
+.auth-greeting p{font-size:.75rem;color:var(–text);line-height:1.8;margin-bottom:1.5rem}
+.auth-out{background:transparent;border:1px solid rgba(200,168,75,.3);color:var(–mute);padding:.7rem 1.5rem;font-family:‘Jost’,sans-serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.auth-out:hover{border-color:var(–gold);color:var(–gold)}
+
+/* ── WHATSAPP FLOAT ── */
+.wa-float{position:fixed;bottom:2rem;left:2rem;z-index:8500;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem}
+.wa-float-btn{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(–gold),var(–gold2));border:none;cursor:pointer!important;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 28px rgba(200,168,75,.5);transition:transform .3s,box-shadow .3s;position:relative;flex-shrink:0}
+.wa-float-btn:hover{transform:scale(1.1);box-shadow:0 10px 40px rgba(200,168,75,.6)}
+.wa-float-btn svg{width:28px;height:28px;fill:var(–ink)}
+.wa-ping{position:absolute;top:1px;right:1px;width:13px;height:13px;background:#22c55e;border-radius:50%;border:2px solid var(–ink);animation:waPing 2s ease-in-out infinite}
+@keyframes waPing{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+.wa-popup{display:none;background:var(–card);border:1px solid var(–border);border-radius:4px;width:290px;box-shadow:0 20px 60px rgba(0,0,0,.7);overflow:hidden;margin-bottom:.5rem}
+.wa-popup.open{display:block;animation:riseIn .35s cubic-bezier(.16,1,.3,1) both}
+.wa-popup-head{background:linear-gradient(135deg,#1c1a0e,#1a1810);padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(–border)}
+.wa-avatar{width:42px;height:42px;border-radius:50%;background:var(–gold);display:flex;align-items:center;justify-content:center;font-family:‘Playfair Display’,serif;font-size:1.1rem;font-weight:700;color:var(–ink);flex-shrink:0;position:relative}
+.wa-avatar::after{content:’’;position:absolute;bottom:1px;right:1px;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid var(–card)}
+.wa-info h4{font-size:.75rem;color:#fff;font-weight:500}
+.wa-info p{font-size:.58rem;color:var(–mute);margin-top:2px}
+.wa-popup-x{margin-left:auto;background:none;border:none;color:var(–mute);font-size:1rem;cursor:pointer;transition:color .3s}
+.wa-popup-x:hover{color:var(–gold)}
+.wa-popup-body{padding:1.2rem;background:var(–deep);min-height:80px}
+.wa-bubble{background:var(–card);border:1px solid var(–border);border-radius:0 8px 8px 8px;padding:.8rem 1rem;position:relative}
+.wa-bubble::before{content:’’;position:absolute;top:0;left:-7px;width:0;height:0;border-top:7px solid var(–border);border-left:7px solid transparent}
+.wa-bubble p{font-size:.7rem;color:var(–text);line-height:1.7}
+.wa-bubble time{font-size:.52rem;color:var(–mute);display:block;text-align:right;margin-top:.4rem}
+.wa-popup-foot{display:flex;gap:.5rem;padding:.8rem 1rem;border-top:1px solid var(–border);background:var(–card)}
+.wa-popup-foot input{flex:1;background:var(–ink);border:1px solid var(–border);color:var(–text);padding:.5rem .8rem;font-family:‘Jost’,sans-serif;font-size:.7rem}
+.wa-popup-foot input:focus{outline:none;border-color:var(–gold)}
+.wa-send{background:var(–gold);border:none;color:var(–ink);width:34px;height:34px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
+.wa-send:hover{background:var(–gold2)}
+.wa-send svg{width:14px;height:14px;fill:var(–ink)}
+
+/* ── ADMIN ── */
+#admin-panel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:9500;overflow-y:auto;padding:2rem}
+#admin-panel.open{display:block}
+.adm-wrap{max-width:960px;margin:0 auto;background:var(–card);border:1px solid var(–border);padding:2.5rem}
+.adm-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:1px solid var(–border)}
+.adm-title{font-family:‘Playfair Display’,serif;font-size:1.8rem;color:var(–gold)}
+.adm-x{background:none;border:1px solid var(–border);color:var(–text);padding:.5rem 1rem;cursor:pointer!important;font-family:‘Jost’,sans-serif;font-size:.68rem;transition:all .3s}
+.adm-x:hover{border-color:var(–gold);color:var(–gold)}
+.adm-list{display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem}
+.adm-row{background:var(–panel);border:1px solid var(–border);padding:1.2rem;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr auto;gap:.7rem;align-items:center}
+.adm-extra{background:var(–panel);border:1px solid var(–border);border-top:none;padding:.8rem 1.2rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:-.5rem}
+.ai{background:var(–ink);border:1px solid var(–border);color:var(–text);padding:.5rem .8rem;font-family:‘Jost’,sans-serif;font-size:.7rem;width:100%;transition:border-color .3s}
+.ai:focus{outline:none;border-color:var(–gold)}
+.asel{background:var(–ink);border:1px solid var(–border);color:var(–text);padding:.5rem .8rem;font-family:‘Jost’,sans-serif;font-size:.7rem;width:100%}
+.atog{display:flex;align-items:center;gap:.4rem;font-size:.62rem;color:var(–mute);cursor:pointer!important;white-space:nowrap}
+.atog input{accent-color:var(–gold)}
+.adel{background:none;border:1px solid rgba(180,40,40,.3);color:rgba(180,60,60,.7);padding:.5rem .8rem;cursor:pointer!important;font-size:.75rem;transition:all .3s}
+.adel:hover{border-color:red;color:red}
+.adm-add{width:100%;background:transparent;border:1px dashed rgba(200,168,75,.4);color:var(–gold);padding:.9rem;font-family:‘Jost’,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer!important;transition:all .3s;margin-bottom:1.5rem}
+.adm-add:hover{background:var(–fog)}
+.adm-save{background:var(–gold);color:var(–ink);border:none;padding:.95rem 2.2rem;font-family:‘Jost’,sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;cursor:pointer!important;transition:all .3s}
+.adm-save:hover{background:var(–gold2)}
+.adm-note{font-size:.62rem;color:var(–mute);margin-top:1rem;line-height:1.8}
+
+/* ── CART NAV BTN ── */
+.nav-cart-btn{position:relative;background:transparent;border:1px solid var(–border);color:var(–text);width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s}
+.nav-cart-btn:hover{border-color:var(–gold);color:var(–gold)}
+.cart-count{position:absolute;top:-6px;right:-6px;background:var(–gold);color:var(–ink);font-size:.5rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:‘Jost’,sans-serif;opacity:0;transition:opacity .3s}
+.cart-count.show{opacity:1}
+
+/* ── CART DRAWER ── */
+.cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9400;backdrop-filter:blur(4px)}
+.cart-overlay.open{display:block}
+.cart-drawer{position:fixed;top:0;right:-420px;width:420px;max-width:100vw;height:100vh;background:var(–card);border-left:1px solid var(–border);z-index:9401;display:flex;flex-direction:column;transition:right .45s cubic-bezier(.16,1,.3,1)}
+.cart-drawer.open{right:0}
+.cart-head{padding:1.8rem;border-bottom:1px solid var(–border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cart-head h2{font-family:‘Playfair Display’,serif;font-size:1.4rem;color:var(–gold);letter-spacing:.08em}
+.cart-close{background:none;border:none;color:var(–mute);font-size:1.4rem;cursor:pointer;transition:color .3s;line-height:1}
+.cart-close:hover{color:var(–gold)}
+.cart-body{flex:1;overflow-y:auto;padding:1.5rem}
+.cart-empty{text-align:center;padding:4rem 2rem}
+.cart-empty p{font-family:‘Playfair Display’,serif;font-size:1.2rem;color:var(–mute);margin-bottom:1rem}
+.cart-empty span{font-size:.7rem;color:var(–mute)}
+.cart-item{display:grid;grid-template-columns:52px 1fr auto;gap:.8rem;align-items:center;padding:1rem 0;border-bottom:1px solid rgba(200,168,75,.08)}
+.cart-item-img{width:52px;height:52px;background:var(–panel);border:1px solid var(–border);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;overflow:hidden}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-name{font-family:‘Playfair Display’,serif;font-size:.9rem;color:#fff;margin-bottom:.2rem}
+.cart-item-brand{font-size:.6rem;color:var(–mute);margin-bottom:.4rem}
+.cart-item-price{font-size:.78rem;color:var(–gold)}
+.cart-qty{display:flex;align-items:center;gap:.5rem;margin-top:.4rem}
+.qty-btn{background:var(–panel);border:1px solid var(–border);color:var(–text);width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.8rem;transition:all .3s;flex-shrink:0}
+.qty-btn:hover{border-color:var(–gold);color:var(–gold)}
+.qty-num{font-size:.75rem;color:var(–text);min-width:20px;text-align:center}
+.cart-item-del{background:none;border:none;color:var(–mute);cursor:pointer;font-size:.9rem;padding:.2rem;transition:color .3s;align-self:flex-start}
+.cart-item-del:hover{color:#e05c5c}
+.cart-foot{padding:1.5rem;border-top:1px solid var(–border);flex-shrink:0;background:var(–panel)}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+.cart-total-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(–mute)}
+.cart-total-amt{font-family:‘Playfair Display’,serif;font-size:1.6rem;color:var(–gold);font-weight:600}
+.cart-checkout{width:100%;background:var(–gold);color:var(–ink);border:none;padding:1.1rem;font-family:‘Jost’,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:.7rem;margin-bottom:.7rem}
+.cart-checkout:hover{background:var(–gold2)}
+.cart-clear{width:100%;background:transparent;border:1px solid rgba(200,168,75,.2);color:var(–mute);padding:.7rem;font-family:‘Jost’,sans-serif;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.cart-clear:hover{border-color:rgba(200,168,75,.5);color:var(–text)}
+
+/* ── PASSWORD MODAL ── */
+.pw-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9700;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.pw-overlay.open{display:flex}
+.pw-box{background:var(–card);border:1px solid var(–border);padding:2.5rem;width:100%;max-width:340px;margin:1rem;text-align:center}
+.pw-title{font-family:‘Playfair Display’,serif;font-size:1.4rem;color:var(–gold);margin-bottom:.5rem}
+.pw-sub{font-size:.65rem;color:var(–mute);margin-bottom:1.5rem;letter-spacing:.1em}
+.pw-input{width:100%;background:var(–ink);border:1px solid var(–border);color:var(–text);padding:.8rem 1rem;font-family:‘Jost’,sans-serif;font-size:.85rem;text-align:center;letter-spacing:.3em;margin-bottom:.8rem;transition:border-color .3s}
+.pw-input:focus{outline:none;border-color:var(–gold)}
+.pw-submit{width:100%;background:var(–gold);color:var(–ink);border:none;padding:.85rem;font-family:‘Jost’,sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .3s}
+.pw-submit:hover{background:var(–gold2)}
+.pw-err{font-size:.65rem;color:#e05c5c;margin-top:.6rem;display:none}
+.pw-err.show{display:block}
+.pw-cancel{background:none;border:none;color:var(–mute);font-size:.62rem;margin-top:.8rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;display:block;width:100%;transition:color .3s}
+.pw-cancel:hover{color:var(–text)}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1200px){
+.prod-grid,.feat-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:1024px){
+nav,nav.scrolled{padding:1rem 1.5rem}
+section{padding:5rem 2rem}
+.prod-grid,.feat-grid{grid-template-columns:repeat(3,1fr)}
+#about{grid-template-columns:1fr;gap:3rem}.about-art{height:320px}
+.gal-grid{grid-template-columns:repeat(2,1fr)}
+.gi-1,.gi-2,.gi-3,.gi-4,.gi-5,.gi-6{grid-column:span 1;grid-row:span 1}
+.gi-1 .gi-ph{height:240px}
+.ct-grid{grid-template-columns:1fr;max-width:340px}
+footer{flex-direction:column;text-align:center;padding:2rem}
+.nav-links,.nav-shop-btn{display:none}.burger{display:flex}
+.adm-row{grid-template-columns:1fr 1fr}
+.nav-right{gap:.5rem}
+}
+@media(max-width:600px){
+.prod-grid,.feat-grid{grid-template-columns:repeat(2,1fr);gap:.7rem}
+section{padding:4rem 1rem}
+.pcard-desc{display:none}
+.pcard-body{padding:.8rem}
+.pcard-name{font-size:.9rem}
+.pcard-price{font-size:1rem}
+.order-btn{padding:.45rem .6rem;font-size:.52rem}
+.order-btn svg{display:none}
+.hero-title{font-size:4.5rem}
+.stat-row{grid-template-columns:1fr 1fr}
+.prod-types{grid-template-columns:1fr}
+}
+</style>
+
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+
+<nav id="nav">
+  <a href="#home" class="nav-logo">NOIR<small>Scent House</small></a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-acct-btn" id="navAuthBtn" onclick="openAuth()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span id="navAuthLabel">Sign In</span>
+    </button>
+    <button class="nav-cart-btn" onclick="openCart()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <a href="#shop" class="nav-shop-btn">Shop Now</a>
+  </div>
+  <div class="burger" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- MOBILE MENU -->
+
+<div class="mob-menu" id="mobMenu">
+  <button class="mob-close" onclick="toggleMob()">✕</button>
+  <a href="#home" onclick="toggleMob()">Home</a>
+  <a href="#shop" onclick="toggleMob()">Shop</a>
+  <a href="#about" onclick="toggleMob()">About</a>
+  <a href="#gallery" onclick="toggleMob()">Gallery</a>
+  <a href="#contact" onclick="toggleMob()">Contact</a>
+  <button onclick="toggleMob();openAuth()" style="background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.7rem 2rem;font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer">Sign In</button>
+</div>
+
+<!-- AUTH MODAL -->
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box" id="authBox">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div id="authContent"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring hero-ring2"></div>
+  <div class="hero-content">
+    <p class="hero-pre">Lagos · Nigeria · Nationwide Delivery</p>
+    <h1 class="hero-title">NOIR<em>Scent House</em></h1>
+    <div class="hero-rule"></div>
+    <p class="hero-tag">"Where Scents Becomes Memories"</p>
+    <div class="hero-btns">
+      <a href="#shop" class="btn-gld">Explore Collection</a>
+      <a href="#about" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><p>Scroll</p><div class="scroll-dot"></div></div>
+</section>
+
+<!-- MARQUEE -->
+
+<div class="mq-wrap">
+  <div class="mq-track">
+    <span>Niche Fragrances</span><span class="sep"> ✦ </span><span>Designer Fragrances</span><span class="sep"> ✦ </span><span>Authentic &amp; Curated</span><span class="sep"> ✦ </span><span>Body Mist</span><span class="sep"> ✦ </span><span>Oil Perfume</span><span class="sep"> ✦ </span><span>Nationwide Delivery</span><span class="sep"> ✦ </span><span>Pocket Perfume</span><span class="sep"> ✦ </span><span>Car Diffusers</span><span class="sep"> ✦ </span><span>Lagos Based</span><span class="sep"> ✦ </span>
+    <span>Niche Fragrances</span><span class="sep"> ✦ </span><span>Designer Fragrances</span><span class="sep"> ✦ </span><span>Authentic &amp; Curated</span><span class="sep"> ✦ </span><span>Body Mist</span><span class="sep"> ✦ </span><span>Oil Perfume</span><span class="sep"> ✦ </span><span>Nationwide Delivery</span><span class="sep"> ✦ </span><span>Pocket Perfume</span><span class="sep"> ✦ </span><span>Car Diffusers</span><span class="sep"> ✦ </span><span>Lagos Based</span><span class="sep"> ✦ </span>
+  </div>
+</div>
+
+<!-- SHOP -->
+
+<section id="shop">
+  <p class="s-eyebrow reveal">Our Collection</p>
+  <h2 class="s-title reveal">Discover Your <em>Signature Scent</em></h2>
+  <p class="s-sub reveal">Carefully curated niche and designer fragrances, brought closer to fragrance lovers everywhere</p>
+  <div class="filter-row reveal">
+    <button class="fbtn act" onclick="filterP('all',this)">All</button>
+    <button class="fbtn" onclick="filterP('Niche',this)">Niche</button>
+    <button class="fbtn" onclick="filterP('Designer',this)">Designer</button>
+    <button class="fbtn" onclick="filterP('Body Mist',this)">Body Mist</button>
+    <button class="fbtn" onclick="filterP('Oil Perfume',this)">Oil Perfume</button>
+    <button class="fbtn" onclick="filterP('Pocket Perfume',this)">Pocket</button>
+  </div>
+  <div class="feat-label reveal">✦ Featured Picks</div>
+  <div class="feat-grid" id="featGrid"></div>
+  <div class="all-label reveal">✦ Full Catalogue</div>
+  <div class="prod-grid" id="prodGrid"></div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="about-art reveal">
+    <div class="af-outer"></div>
+    <div class="af-inner">
+      <div class="af-text">
+        <span class="af-big">N</span>
+        <span class="af-brand">NOIR</span>
+        <span class="af-sub">Scent House</span>
+      </div>
+    </div>
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <div class="af-glow"></div>
+  </div>
+  <div class="about-copy">
+    <p class="s-eyebrow reveal">Our Story</p>
+    <h2 class="s-title reveal">Where Fragrance<br><em>Meets Identity</em></h2>
+    <p class="about-body reveal">Welcome to NOIR Scent House — where fragrance is more than just a scent, it's a statement.<br><br>We believe every fragrance tells a story and leaves a lasting impression. Our goal is to help you own every room you walk into with scents that are luxurious, captivating, and unforgettable.<br><br>Whether you love bold, soft, sweet, classy, or long-lasting perfumes — NOIR Scent House helps you find the one that matches your vibe, personality and lifestyle.</p>
+    <div class="stat-row reveal">
+      <div class="stat-box"><span class="stat-n">100+</span><span class="stat-l">Curated Scents</span></div>
+      <div class="stat-box"><span class="stat-n">🚚</span><span class="stat-l">Nationwide Delivery</span></div>
+    </div>
+    <div class="prod-types reveal">
+      <div class="pt-item">Niche Fragrances</div><div class="pt-item">Designer Fragrances</div>
+      <div class="pt-item">Body Sprays / Mist</div><div class="pt-item">Deodorant</div>
+      <div class="pt-item">Air Diffusers</div><div class="pt-item">Car Diffusers</div>
+      <div class="pt-item">Oil Perfume</div><div class="pt-item">Pocket Perfume</div>
+    </div>
+    <a href="#shop" class="btn-gld reveal">Shop the Collection</a>
+  </div>
+</section>
+
+<!-- GALLERY -->
+
+<section id="gallery">
+  <p class="s-eyebrow reveal">Gallery</p>
+  <h2 class="s-title reveal">The <em>NOIR</em> Experience</h2>
+  <p class="s-sub reveal">A curated visual journey through our world of luxury fragrances</p>
+  <div class="gal-grid reveal">
+    <div class="gi gi-1"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+    <div class="gi gi-2"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+    <div class="gi gi-3"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+    <div class="gi gi-4"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+    <div class="gi gi-5"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+    <div class="gi gi-6"><div class="gi-ph"><span class="gi-icon">🖼️</span></div><div class="gi-over"><span>View</span></div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <p class="s-eyebrow reveal">Get In Touch</p>
+  <h2 class="s-title reveal">Let's Find Your <em>Perfect Scent</em></h2>
+  <p class="s-sub reveal">Based in Lagos, delivering to your doorstep anywhere in Nigeria</p>
+  <div class="ct-grid reveal">
+    <div class="ct-box"><span class="ct-ico">📞</span><p class="ct-label">Phone</p><p class="ct-val"><a href="tel:09131855857">09131855857</a></p></div>
+    <div class="ct-box"><span class="ct-ico">📍</span><p class="ct-label">Location</p><p class="ct-val">Lagos, Nigeria</p></div>
+    <div class="ct-box"><span class="ct-ico">📸</span><p class="ct-label">Instagram</p><p class="ct-val"><a href="https://instagram.com/noir_scent.house" target="_blank">@noir_scent.house</a></p></div>
+  </div>
+  <button class="wa-section-btn" onclick="openWA('General Inquiry')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.847L0 24l6.335-1.508A11.96 11.96 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894c-1.944 0-3.77-.525-5.34-1.44l-.382-.228-3.962.944.987-3.857-.251-.397A9.884 9.884 0 012.106 12c0-5.459 4.435-9.894 9.894-9.894 5.46 0 9.895 4.435 9.895 9.894 0 5.46-4.436 9.894-9.895 9.894z"/></svg>
+    Chat on WhatsApp
+  </button>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="fl">NOIR<small>Scent House</small></div>
+  <p class="ftag">"Where Scents Becomes Memories"</p>
+  <p class="fcopy">© 2025 NOIR Scent House · Lagos, Nigeria</p>
+</footer>
+
+<!-- WHATSAPP FLOAT (bottom left) -->
+
+<div class="wa-float">
+  <div class="wa-popup" id="waPopup">
+    <div class="wa-popup-head">
+      <div class="wa-avatar">N</div>
+      <div class="wa-info">
+        <h4>NOIR Scent House</h4>
+        <p>Typically replies instantly ✦</p>
+      </div>
+      <button class="wa-popup-x" onclick="toggleWA()">✕</button>
+    </div>
+    <div class="wa-popup-body">
+      <div class="wa-bubble">
+        <p>Hello! 👋✨ Welcome to NOIR Scent House.<br>How can we help you find your perfect scent today?</p>
+        <time>just now</time>
+      </div>
+    </div>
+    <div class="wa-popup-foot">
+      <input type="text" id="waMsg" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendWA()"/>
+      <button class="wa-send" onclick="sendWA()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+  <button class="wa-float-btn" onclick="toggleWA()" title="Chat with us">
+    <div class="wa-ping"></div>
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.847L0 24l6.335-1.508A11.96 11.96 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894c-1.944 0-3.77-.525-5.34-1.44l-.382-.228-3.962.944.987-3.857-.251-.397A9.884 9.884 0 012.106 12c0-5.459 4.435-9.894 9.894-9.894 5.46 0 9.895 4.435 9.895 9.894 0 5.46-4.436 9.894-9.895 9.894z"/></svg>
+  </button>
+</div>
+
+<!-- ADMIN TRIGGER: HIDDEN - activate by tapping logo 5x on mobile or Shift+A+D+M on desktop -->
+
+<!-- ADMIN PANEL -->
+
+<div id="admin-panel">
+  <div class="adm-wrap">
+    <div class="adm-hd">
+      <h2 class="adm-title">⚙ Product Manager</h2>
+      <button class="adm-x" onclick="closeAdm()">✕ Close</button>
+    </div>
+    <div class="adm-list" id="admList"></div>
+    <button class="adm-add" onclick="addProd()">+ Add New Product</button>
+    <button class="adm-save" onclick="saveProds()">Save &amp; Update Shop</button>
+    <p class="adm-note">💡 Toggle "Featured" to show a product in the Featured Picks section. Paste a direct image URL to replace the placeholder. Changes save to your browser.</p>
+  </div>
+</div>
+
+<!-- CART -->
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h2>Your Cart</h2>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amt" id="cartTotal">₦0</span>
+    </div>
+    <button class="cart-checkout" onclick="checkout()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.847L0 24l6.335-1.508A11.96 11.96 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894c-1.944 0-3.77-.525-5.34-1.44l-.382-.228-3.962.944.987-3.857-.251-.397A9.884 9.884 0 012.106 12c0-5.459 4.435-9.894 9.894-9.894 5.46 0 9.895 4.435 9.895 9.894 0 5.46-4.436 9.894-9.895 9.894z"/></svg>
+      Checkout via WhatsApp
+    </button>
+    <button class="cart-clear" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-box">
+    <p class="pw-title">Admin Access</p>
+    <p class="pw-sub">Enter your password to continue</p>
+    <input class="pw-input" id="pwInput" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="pw-submit" onclick="checkPw()">Enter</button>
+    <p class="pw-err" id="pwErr">Incorrect password. Try again.</p>
+    <button class="pw-cancel" onclick="closePw()">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  cur2.style.left=e.clientX+'px';cur2.style.top=e.clientY+'px';
+});
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+/* ── MOBILE MENU ── */
+function toggleMob(){document.getElementById('mobMenu').classList.toggle('open')}
+
+/* ── SCROLL REVEAL ── */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── PRODUCTS ── */
+const cats=['Niche','Designer','Body Mist','Oil Perfume','Pocket Perfume','Deodorant','Air Diffuser','Car Diffuser'];
+const defaults=[
+  {id:1,name:"Khamrah",brand:"Lattafa Perfumes",cat:"Niche",price:45000,feat:true,img:"",desc:"An opulent Oriental Spicy fragrance with Cinnamon, Nutmeg, Dates, Praliné, Vanilla and warm Agarwood."},
+  {id:2,name:"Hayaati Gold Elixir",brand:"Lattafa Perfumes",cat:"Niche",price:52000,feat:true,img:"",desc:"Luxurious for women and men — Bergamot, Grapefruit, Leather, Saffron, Vanilla, Amber and Vetiver."},
+  {id:3,name:"Vulcan Feu",brand:"French Avenue",cat:"Designer",price:38000,feat:true,img:"",desc:"A radiant floral fragrance with Mango, Lemon, Ginger, Black Pepper, Jasmine and Tonka Bean."},
+  {id:4,name:"Amber Saffron",brand:"French Avenue",cat:"Designer",price:41000,feat:false,img:"",desc:"Warm and enveloping — Saffron, Rose, Jasmine, Agarwood, Tonka Bean and Patchouli."},
+  {id:5,name:"Sultana The Joyful",brand:"French Avenue",cat:"Niche",price:49000,feat:false,img:"",desc:"A fruity-floral sweet fragrance with Passion Fruit, Jasmine, Geranium Flower and White Musk."},
+  {id:6,name:"Mythical Gryphon",brand:"French Avenue",cat:"Designer",price:43000,feat:false,img:"",desc:"Oriental Spicy with Saffron, Rose, Cedarwood, Bark, Vetiver, Vanilla and Patchouli."},
+  {id:7,name:"Fierte Luna",brand:"French Avenue",cat:"Niche",price:47000,feat:false,img:"",desc:"A Citrus Gourmand with Lavender, Bergamot, Honey, Cinnamon, Jasmine and Tonka Bean."},
+  {id:8,name:"Vulcan Sable",brand:"French Avenue",cat:"Niche",price:44000,feat:false,img:"",desc:"Aromatic — Whiskey, Orange, Coriander, Mandarin, Tonka, Cashmeran and Benzoin."},
+  {id:9,name:"Body Mist — Rose Gold",brand:"NOIR House",cat:"Body Mist",price:8500,feat:false,img:"",desc:"A light feminine body mist with rose, vanilla and soft musk. All day freshness."},
+  {id:10,name:"Pocket Perfume Set",brand:"NOIR House",cat:"Pocket Perfume",price:5000,feat:false,img:"",desc:"Travel-sized luxury scents. Perfect for on-the-go freshness."},
+  {id:11,name:"Oil Perfume — Oud",brand:"NOIR House",cat:"Oil Perfume",price:12000,feat:false,img:"",desc:"A rich concentrated Oud oil perfume with warm woody base notes."},
+  {id:12,name:"Expose Unisex",brand:"World Perfumes",cat:"Niche",price:39000,feat:false,img:"",desc:"A bold unisex fragrance — sophisticated and commanding."},
+];
+
+let prods=JSON.parse(localStorage.getItem('noirP4'))||defaults;
+let activeF='all';
+
+function renderShop(){
+  const feat=prods.filter(p=>p.feat);
+  const all=activeF==='all'?prods:prods.filter(p=>p.cat===activeF);
+  document.getElementById('featGrid').innerHTML=feat.map(p=>card(p,true)).join('');
+  document.getElementById('prodGrid').innerHTML=all.map(p=>card(p,false)).join('');
+}
+
+function card(p,isFeat){
+  const img=p.img
+    ?`<div class="pcard-img-wrap"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`
+    :`<div class="pcard-placeholder"></div>`;
+  return`<div class="pcard${isFeat?' feat-card':''}">
+    ${isFeat?'<span class="pcard-badge">Featured</span>':''}
+    ${img}
+    <div class="pcard-body">
+      <p class="pcard-cat">${p.cat}</p>
+      <h3 class="pcard-name">${p.name}</h3>
+      <p class="pcard-brand">${p.brand}</p>
+      <p class="pcard-desc">${p.desc}</p>
+      <div class="pcard-foot">
+        <span class="pcard-price"><sub>&#8358;</sub>${Number(p.price).toLocaleString()}</span>
+        <button class="order-btn" onclick="addToCart(${p.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function filterP(cat,btn){
+  activeF=cat;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  renderShop();
+}
+
+/* ── CART ── */
+let cart=[];
+
+function addToCart(id){
+  const p=prods.find(x=>x.id===id);
+  if(!p)return;
+  const existing=cart.find(x=>x.id===id);
+  if(existing){existing.qty++;}
+  else{cart.push({...p,qty:1});}
+  updateCartUI();
+  openCart();
+  // Flash feedback
+  const btns=document.querySelectorAll('.order-btn');
+  btns.forEach(b=>{if(b.onclick&&b.onclick.toString().includes('('+id+')')){
+    b.style.background='var(--gold2)';
+    setTimeout(()=>b.style.background='',600);
+  }});
+}
+
+function removeFromCart(id){
+  cart=cart.filter(x=>x.id!==id);
+  updateCartUI();
+}
+
+function changeQty(id,delta){
+  const item=cart.find(x=>x.id===id);
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)removeFromCart(id);
+  else updateCartUI();
+}
+
+function clearCart(){
+  if(cart.length===0)return;
+  if(confirm('Clear your cart?')){cart=[];updateCartUI();}
+}
+
+function updateCartUI(){
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+
+  // Count badge
+  const badge=document.getElementById('cartCount');
+  badge.textContent=count;
+  badge.classList.toggle('show',count>0);
+
+  // Cart body
+  const body=document.getElementById('cartBody');
+  const foot=document.getElementById('cartFoot');
+
+  if(cart.length===0){
+    body.innerHTML='<div class="cart-empty"><p>Your cart is empty</p><span>Add fragrances to get started</span></div>';
+    foot.style.display='none';
+  } else {
+    body.innerHTML=cart.map(item=>`
+      <div class="cart-item">
+        <div class="cart-item-img">${item.img?`<img src="${item.img}" alt="${item.name}">`:'🌸'}</div>
+        <div>
+          <p class="cart-item-name">${item.name}</p>
+          <p class="cart-item-brand">${item.brand}</p>
+          <p class="cart-item-price">₦${Number(item.price).toLocaleString()}</p>
+          <div class="cart-qty">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+        <button class="cart-item-del" onclick="removeFromCart(${item.id})">✕</button>
+      </div>`).join('');
+    document.getElementById('cartTotal').textContent='₦'+total.toLocaleString();
+    foot.style.display='block';
+  }
+}
+
+function openCart(){
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+  document.body.style.overflow='hidden';
+  updateCartUI();
+}
+
+function closeCart(){
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function checkout(){
+  if(cart.length===0)return;
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const lines=cart.map(i=>`  • ${i.name} (x${i.qty}) — ₦${Number(i.price*i.qty).toLocaleString()}`).join('\n');
+  const msg=`Hello NOIR Scent House! 👋✨\n\nI'd like to place an order:\n\n${lines}\n\n💰 *Total: ₦${total.toLocaleString()}*\n\nPlease send your account details for payment. Thank you!`;
+  window.open('https://wa.me/2349131855857?text='+encodeURIComponent(msg),'_blank');
+}
+
+/* ── WHATSAPP ── */
+let waOpen=false;
+function toggleWA(){
+  waOpen=!waOpen;
+  document.getElementById('waPopup').classList.toggle('open',waOpen);
+  if(waOpen)setTimeout(()=>document.getElementById('waMsg').focus(),400);
+}
+function sendWA(){
+  const input=document.getElementById('waMsg');
+  const msg=input.value.trim()||"Hello! I'd like to enquire about your fragrances.";
+  input.value='';
+  window.open('https://wa.me/2349131855857?text='+encodeURIComponent('Hello NOIR Scent House! 👋✨\n\n'+msg),'_blank');
+}
+
+/* ── AUTH ── */
+let users=JSON.parse(localStorage.getItem('noirUsers')||'[]');
+let currentUser=JSON.parse(localStorage.getItem('noirCurrentUser')||'null');
+
+function openAuth(){
+  document.getElementById('authOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  currentUser?renderProfile():renderLogin();
+}
+function closeAuth(){
+  document.getElementById('authOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('authOverlay').addEventListener('click',function(e){if(e.target===this)closeAuth()});
+
+function renderLogin(){
+  document.getElementById('authContent').innerHTML=
+    '<div class="auth-top"><div class="auth-logo">NOIR<small>Scent House</small></div>'+
+    '<div class="auth-tabs"><button class="auth-tab act" onclick="renderLogin()">Sign In</button><button class="auth-tab" onclick="renderSignup()">Create Account</button></div></div>'+
+    '<div class="auth-body">'+
+    '<div class="auth-field"><label class="auth-label">Email</label><input class="auth-input" id="liEmail" type="email" placeholder="your@email.com"></div>'+
+    '<div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="liPass" type="password" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"></div>'+
+    '<p class="auth-err" id="liErr"></p>'+
+    '<button class="auth-submit" onclick="doLogin()">Sign In</button>'+
+    '<p class="auth-switch">Don\'t have an account? <span onclick="renderSignup()">Create one</span></p></div>';
+}
+
+function renderSignup(){
+  document.getElementById('authContent').innerHTML=
+    '<div class="auth-top"><div class="auth-logo">NOIR<small>Scent House</small></div>'+
+    '<div class="auth-tabs"><button class="auth-tab" onclick="renderLogin()">Sign In</button><button class="auth-tab act" onclick="renderSignup()">Create Account</button></div></div>'+
+    '<div class="auth-body">'+
+    '<div class="auth-field"><label class="auth-label">Full Name</label><input class="auth-input" id="suName" type="text" placeholder="Your Name"></div>'+
+    '<div class="auth-field"><label class="auth-label">Email</label><input class="auth-input" id="suEmail" type="email" placeholder="your@email.com"></div>'+
+    '<div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="suPass" type="password" placeholder="Min. 6 characters"></div>'+
+    '<p class="auth-err" id="suErr"></p>'+
+    '<button class="auth-submit" onclick="doSignup()">Create Account</button>'+
+    '<p class="auth-switch">Already have an account? <span onclick="renderLogin()">Sign in</span></p></div>';
+}
+
+function renderProfile(){
+  const first=currentUser.name.split(' ')[0];
+  document.getElementById('authContent').innerHTML=
+    '<div class="auth-top"><div class="auth-logo">NOIR<small>Scent House</small></div></div>'+
+    '<div class="auth-greeting"><h3>Welcome back,<br>'+first+' ✦</h3>'+
+    '<p>Signed in as<br><strong style="color:var(--gold)">'+currentUser.email+'</strong></p>'+
+    '<button class="auth-out" onclick="doSignout()">Sign Out</button></div>';
+}
+
+function doLogin(){
+  const email=document.getElementById('liEmail').value.trim();
+  const pass=document.getElementById('liPass').value;
+  const err=document.getElementById('liErr');
+  const user=users.find(u=>u.email===email&&u.pass===pass);
+  if(!user){err.textContent='Incorrect email or password.';err.classList.add('show');return}
+  currentUser=user;localStorage.setItem('noirCurrentUser',JSON.stringify(user));
+  updateNavAuth();closeAuth();
+}
+
+function doSignup(){
+  const name=document.getElementById('suName').value.trim();
+  const email=document.getElementById('suEmail').value.trim();
+  const pass=document.getElementById('suPass').value;
+  const err=document.getElementById('suErr');
+  if(!name){err.textContent='Please enter your name.';err.classList.add('show');return}
+  if(!email||!email.includes('@')){err.textContent='Please enter a valid email.';err.classList.add('show');return}
+  if(pass.length<6){err.textContent='Password must be at least 6 characters.';err.classList.add('show');return}
+  if(users.find(u=>u.email===email)){err.textContent='An account with this email already exists.';err.classList.add('show');return}
+  const user={name,email,pass};
+  users.push(user);localStorage.setItem('noirUsers',JSON.stringify(users));
+  currentUser=user;localStorage.setItem('noirCurrentUser',JSON.stringify(user));
+  updateNavAuth();closeAuth();
+}
+
+function doSignout(){
+  currentUser=null;localStorage.removeItem('noirCurrentUser');
+  updateNavAuth();closeAuth();
+}
+
+function updateNavAuth(){
+  const btn=document.getElementById('navAuthBtn');
+  const lbl=document.getElementById('navAuthLabel');
+  if(currentUser){lbl.textContent=currentUser.name.split(' ')[0];btn.classList.add('signed')}
+  else{lbl.textContent='Sign In';btn.classList.remove('signed')}
+}
+if(currentUser)updateNavAuth();
+
+/* ── PASSWORD PROTECTED ADMIN ── */
+const ADMIN_PW='NOIR2025';  // ← Change this to your own password
+
+function openAdm(){
+  document.getElementById('pwOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('pwInput').focus(),200);
+}
+function closePw(){
+  document.getElementById('pwOverlay').classList.remove('open');
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwErr').classList.remove('show');
+  document.body.style.overflow='';
+}
+function checkPw(){
+  const val=document.getElementById('pwInput').value;
+  if(val===ADMIN_PW){
+    closePw();
+    renderAdm();
+    document.getElementById('admin-panel').classList.add('open');
+    document.body.style.overflow='hidden';
+  } else {
+    document.getElementById('pwErr').classList.add('show');
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+  }
+}
+function closeAdm(){document.getElementById('admin-panel').classList.remove('open');document.body.style.overflow=''}
+
+function renderAdm(){
+  document.getElementById('admList').innerHTML=prods.map(p=>`
+    <div>
+      <div class="adm-row" id="ar-${p.id}">
+        <input class="ai" placeholder="Product Name" value="${p.name}" onchange="upP(${p.id},'name',this.value)">
+        <input class="ai" placeholder="Brand" value="${p.brand}" onchange="upP(${p.id},'brand',this.value)">
+        <select class="asel" onchange="upP(${p.id},'cat',this.value)">${cats.map(c=>`<option${p.cat===c?' selected':''}>${c}</option>`).join('')}</select>
+        <input class="ai" placeholder="Price &#8358;" type="number" value="${p.price}" onchange="upP(${p.id},'price',+this.value)">
+        <button class="adel" onclick="delP(${p.id})">&#x2715;</button>
+      </div>
+      <div class="adm-extra">
+        <input class="ai" style="flex:1" placeholder="Description..." value="${p.desc}" onchange="upP(${p.id},'desc',this.value)">
+        <input class="ai" style="flex:1" placeholder="Image URL" value="${p.img||''}" onchange="upP(${p.id},'img',this.value)">
+        <label class="atog"><input type="checkbox"${p.feat?' checked':''} onchange="upP(${p.id},'feat',this.checked)"> Featured</label>
+      </div>
+    </div>`).join('');
+}
+
+function upP(id,k,v){const p=prods.find(x=>x.id===id);if(p)p[k]=v}
+function delP(id){if(confirm('Remove this product?')){prods=prods.filter(p=>p.id!==id);renderAdm()}}
+function addProd(){
+  const id=Date.now();
+  prods.push({id,name:"New Perfume",brand:"Brand Name",cat:"Niche",price:0,feat:false,img:"",desc:"Describe the fragrance."});
+  renderAdm();
+  setTimeout(()=>document.getElementById('ar-'+id)?.scrollIntoView({behavior:'smooth'}),80);
+}
+function saveProds(){
+  localStorage.setItem('noirP4',JSON.stringify(prods));
+  renderShop();closeAdm();alert('✓ Shop updated!');
+}
+
+/* ── SECRET ADMIN TRIGGER ── */
+/* Mobile: tap logo 5x | Desktop: Shift+A+D+M */
+let logoTaps=0,logoTimer=null;
+document.querySelector('.nav-logo').addEventListener('click',function(){
+  logoTaps++;
+  clearTimeout(logoTimer);
+  logoTimer=setTimeout(()=>logoTaps=0,2000);
+  if(logoTaps>=5){logoTaps=0;openAdm();}
+});
+let keySeq=[];
+document.addEventListener('keydown',e=>{
+  if(e.shiftKey){
+    keySeq.push(e.key.toLowerCase());
+    if(keySeq.length>3)keySeq.shift();
+    if(keySeq.join('')==='adm'){keySeq=[];openAdm();}
+  } else { keySeq=[]; }
+});
+
+renderShop();
+updateCartUI();
+</script>
+
+</body>
+</html>
